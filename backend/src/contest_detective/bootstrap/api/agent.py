@@ -27,6 +27,7 @@ from contest_detective.agent.schemas import ContestRecommendation, ResolveRecomm
 from contest_detective.agent.recommendations import resolve_previous
 from contest_detective.system.account.store import owner
 from contest_detective.system.auth.service import require_user
+from contest_detective.system.billing.service import consume_chat_access_if_limited
 from contest_detective.system.user.service import chat_is_unlimited
 
 router = APIRouter(dependencies=[Depends(require_user)])
@@ -132,7 +133,10 @@ async def ask_question(request: Request, body: AskRequest = Depends(get_ask_requ
                        investigator: Investigator | None = Depends(get_investigator),
                        user_id: str = Depends(get_request_user_id), session: Session = Depends(get_session)):
     try:
-        limited = investigator is not None and not chat_is_unlimited(owner(session, user_id))
+        current_owner = owner(session, user_id)
+        limited = investigator is not None and not consume_chat_access_if_limited(
+            session, current_owner, is_unlimited=chat_is_unlimited(current_owner)
+        )
         handler = limited_question if limited else question_stream
         return await handler(request, body, investigator, user_id)
     except RateLimitExceeded:

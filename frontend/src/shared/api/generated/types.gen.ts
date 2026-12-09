@@ -5,6 +5,72 @@ export type ClientOptions = {
 };
 
 /**
+ * A402ContestMatch
+ */
+export type A402ContestMatch = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Organizer
+     */
+    organizer?: string | null;
+    /**
+     * Deadline
+     */
+    deadline?: string | null;
+    /**
+     * Url
+     */
+    url?: string | null;
+};
+
+/**
+ * A402VerifyRequest
+ */
+export type A402VerifyRequest = {
+    /**
+     * Question
+     */
+    question: string;
+    /**
+     * Contest Id
+     */
+    contest_id?: string | null;
+};
+
+/**
+ * A402VerifyResponse
+ */
+export type A402VerifyResponse = {
+    /**
+     * Out Trade No
+     */
+    out_trade_no?: string | null;
+    /**
+     * Trade No
+     */
+    trade_no: string;
+    /**
+     * Question
+     */
+    question: string;
+    /**
+     * Matched Count
+     */
+    matched_count: number;
+    /**
+     * Matches
+     */
+    matches: Array<A402ContestMatch>;
+};
+
+/**
  * AccountRead
  */
 export type AccountRead = {
@@ -107,6 +173,135 @@ export type AvailabilityWindow = {
      * End At
      */
     end_at: string;
+};
+
+/**
+ * BillingCatalogResponse
+ */
+export type BillingCatalogResponse = {
+    /**
+     * Configured
+     */
+    configured: boolean;
+    /**
+     * Gateway Mode
+     */
+    gateway_mode: 'sandbox' | 'production';
+    /**
+     * A402 Price Yuan
+     */
+    a402_price_yuan: string;
+    /**
+     * Skus
+     */
+    skus: Array<BillingSkuView>;
+    entitlement?: BillingEntitlementView | null;
+};
+
+/**
+ * BillingEntitlementView
+ */
+export type BillingEntitlementView = {
+    /**
+     * Credits Balance
+     */
+    credits_balance: number;
+    /**
+     * Pro Unlocked
+     */
+    pro_unlocked: boolean;
+    /**
+     * Unlimited Chat
+     */
+    unlimited_chat: boolean;
+};
+
+/**
+ * BillingOrderView
+ */
+export type BillingOrderView = {
+    /**
+     * Out Trade No
+     */
+    out_trade_no: string;
+    /**
+     * Channel
+     */
+    channel: 'vibe_webpay' | 'machine_a402';
+    /**
+     * Sku Code
+     */
+    sku_code: string;
+    /**
+     * Subject
+     */
+    subject: string;
+    /**
+     * Amount Cents
+     */
+    amount_cents: number;
+    /**
+     * Amount Yuan
+     */
+    amount_yuan: string;
+    /**
+     * Currency
+     */
+    currency: string;
+    /**
+     * Status
+     */
+    status: 'pending' | 'paid' | 'closed' | 'refunded';
+    /**
+     * Alipay Trade No
+     */
+    alipay_trade_no?: string | null;
+    /**
+     * Fulfilled At
+     */
+    fulfilled_at?: string | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Updated At
+     */
+    updated_at: string;
+};
+
+/**
+ * BillingSkuView
+ */
+export type BillingSkuView = {
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Description
+     */
+    description: string;
+    /**
+     * Amount Cents
+     */
+    amount_cents: number;
+    /**
+     * Amount Yuan
+     */
+    amount_yuan: string;
+    /**
+     * Credits
+     */
+    credits: number;
+    /**
+     * Unlocks Pro
+     */
+    unlocks_pro: boolean;
 };
 
 /**
@@ -533,6 +728,62 @@ export type CoverageObservation = {
      * Citations
      */
     citations?: Array<ContentCitation>;
+};
+
+/**
+ * CreateOrderRequest
+ */
+export type CreateOrderRequest = {
+    /**
+     * Sku Code
+     */
+    sku_code: string;
+    /**
+     * Return Path
+     */
+    return_path?: string;
+};
+
+/**
+ * CreateOrderResponse
+ */
+export type CreateOrderResponse = {
+    /**
+     * Out Trade No
+     */
+    out_trade_no: string;
+    /**
+     * Sku Code
+     */
+    sku_code: string;
+    /**
+     * Subject
+     */
+    subject: string;
+    /**
+     * Amount Cents
+     */
+    amount_cents: number;
+    /**
+     * Amount Yuan
+     */
+    amount_yuan: string;
+    /**
+     * Status
+     */
+    status: 'pending' | 'paid' | 'closed' | 'refunded';
+    /**
+     * Gateway Mode
+     */
+    gateway_mode: 'sandbox' | 'production';
+    /**
+     * Pay Form Html
+     */
+    pay_form_html: string;
+    /**
+     * Pay Url
+     */
+    pay_url: string;
 };
 
 /**
@@ -1063,6 +1314,16 @@ export type NotificationRead = {
 };
 
 /**
+ * OrderRefundRequest
+ */
+export type OrderRefundRequest = {
+    /**
+     * Refund Reason
+     */
+    refund_reason?: string;
+};
+
+/**
  * PageCheck
  */
 export type PageCheck = {
@@ -1531,6 +1792,34 @@ export type ResolveRecommendations = {
 };
 
 /**
+ * Response[A402VerifyResponse]
+ */
+export type ResponseA402VerifyResponse = {
+    /**
+     * Code
+     *
+     * 业务状态码：成功 200，失败非 200
+     */
+    code?: number;
+    /**
+     * Message
+     *
+     * 提示信息
+     */
+    message?: string;
+    /**
+     * 业务数据
+     */
+    data?: A402VerifyResponse | null;
+    /**
+     * Timestamp
+     *
+     * 响应时间；默认不携带，不携带时省略
+     */
+    timestamp?: string | null;
+};
+
+/**
  * Response[AccountRead]
  */
 export type ResponseAccountRead = {
@@ -1550,6 +1839,62 @@ export type ResponseAccountRead = {
      * 业务数据
      */
     data?: AccountRead | null;
+    /**
+     * Timestamp
+     *
+     * 响应时间；默认不携带，不携带时省略
+     */
+    timestamp?: string | null;
+};
+
+/**
+ * Response[BillingCatalogResponse]
+ */
+export type ResponseBillingCatalogResponse = {
+    /**
+     * Code
+     *
+     * 业务状态码：成功 200，失败非 200
+     */
+    code?: number;
+    /**
+     * Message
+     *
+     * 提示信息
+     */
+    message?: string;
+    /**
+     * 业务数据
+     */
+    data?: BillingCatalogResponse | null;
+    /**
+     * Timestamp
+     *
+     * 响应时间；默认不携带，不携带时省略
+     */
+    timestamp?: string | null;
+};
+
+/**
+ * Response[BillingOrderView]
+ */
+export type ResponseBillingOrderView = {
+    /**
+     * Code
+     *
+     * 业务状态码：成功 200，失败非 200
+     */
+    code?: number;
+    /**
+     * Message
+     *
+     * 提示信息
+     */
+    message?: string;
+    /**
+     * 业务数据
+     */
+    data?: BillingOrderView | null;
     /**
      * Timestamp
      *
@@ -1690,6 +2035,34 @@ export type ResponseContestDetail = {
      * 业务数据
      */
     data?: ContestDetail | null;
+    /**
+     * Timestamp
+     *
+     * 响应时间；默认不携带，不携带时省略
+     */
+    timestamp?: string | null;
+};
+
+/**
+ * Response[CreateOrderResponse]
+ */
+export type ResponseCreateOrderResponse = {
+    /**
+     * Code
+     *
+     * 业务状态码：成功 200，失败非 200
+     */
+    code?: number;
+    /**
+     * Message
+     *
+     * 提示信息
+     */
+    message?: string;
+    /**
+     * 业务数据
+     */
+    data?: CreateOrderResponse | null;
     /**
      * Timestamp
      *
@@ -2372,6 +2745,36 @@ export type ResponseDictStrInt = {
     data?: {
         [key: string]: number;
     } | null;
+    /**
+     * Timestamp
+     *
+     * 响应时间；默认不携带，不携带时省略
+     */
+    timestamp?: string | null;
+};
+
+/**
+ * Response[list[BillingOrderView]]
+ */
+export type ResponseListBillingOrderView = {
+    /**
+     * Code
+     *
+     * 业务状态码：成功 200，失败非 200
+     */
+    code?: number;
+    /**
+     * Message
+     *
+     * 提示信息
+     */
+    message?: string;
+    /**
+     * Data
+     *
+     * 业务数据
+     */
+    data?: Array<BillingOrderView> | null;
     /**
      * Timestamp
      *
@@ -4169,6 +4572,202 @@ export type DeleteAccountAccountDeleteResponses = {
 };
 
 export type DeleteAccountAccountDeleteResponse = DeleteAccountAccountDeleteResponses[keyof DeleteAccountAccountDeleteResponses];
+
+export type BillingCatalogBillingCatalogGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/billing/catalog';
+};
+
+export type BillingCatalogBillingCatalogGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: ResponseBillingCatalogResponse;
+};
+
+export type BillingCatalogBillingCatalogGetResponse = BillingCatalogBillingCatalogGetResponses[keyof BillingCatalogBillingCatalogGetResponses];
+
+export type ListBillingOrdersBillingOrdersGetData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/billing/orders';
+};
+
+export type ListBillingOrdersBillingOrdersGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListBillingOrdersBillingOrdersGetError = ListBillingOrdersBillingOrdersGetErrors[keyof ListBillingOrdersBillingOrdersGetErrors];
+
+export type ListBillingOrdersBillingOrdersGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: ResponseListBillingOrderView;
+};
+
+export type ListBillingOrdersBillingOrdersGetResponse = ListBillingOrdersBillingOrdersGetResponses[keyof ListBillingOrdersBillingOrdersGetResponses];
+
+export type CreateBillingOrderBillingOrdersPostData = {
+    body: CreateOrderRequest;
+    path?: never;
+    query?: never;
+    url: '/billing/orders';
+};
+
+export type CreateBillingOrderBillingOrdersPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreateBillingOrderBillingOrdersPostError = CreateBillingOrderBillingOrdersPostErrors[keyof CreateBillingOrderBillingOrdersPostErrors];
+
+export type CreateBillingOrderBillingOrdersPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: ResponseCreateOrderResponse;
+};
+
+export type CreateBillingOrderBillingOrdersPostResponse = CreateBillingOrderBillingOrdersPostResponses[keyof CreateBillingOrderBillingOrdersPostResponses];
+
+export type GetBillingOrderBillingOrdersOutTradeNoGetData = {
+    body?: never;
+    path: {
+        /**
+         * Out Trade No
+         */
+        out_trade_no: string;
+    };
+    query?: never;
+    url: '/billing/orders/{out_trade_no}';
+};
+
+export type GetBillingOrderBillingOrdersOutTradeNoGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetBillingOrderBillingOrdersOutTradeNoGetError = GetBillingOrderBillingOrdersOutTradeNoGetErrors[keyof GetBillingOrderBillingOrdersOutTradeNoGetErrors];
+
+export type GetBillingOrderBillingOrdersOutTradeNoGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: ResponseBillingOrderView;
+};
+
+export type GetBillingOrderBillingOrdersOutTradeNoGetResponse = GetBillingOrderBillingOrdersOutTradeNoGetResponses[keyof GetBillingOrderBillingOrdersOutTradeNoGetResponses];
+
+export type CloseBillingOrderBillingOrdersOutTradeNoClosePostData = {
+    body?: never;
+    path: {
+        /**
+         * Out Trade No
+         */
+        out_trade_no: string;
+    };
+    query?: never;
+    url: '/billing/orders/{out_trade_no}/close';
+};
+
+export type CloseBillingOrderBillingOrdersOutTradeNoClosePostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CloseBillingOrderBillingOrdersOutTradeNoClosePostError = CloseBillingOrderBillingOrdersOutTradeNoClosePostErrors[keyof CloseBillingOrderBillingOrdersOutTradeNoClosePostErrors];
+
+export type CloseBillingOrderBillingOrdersOutTradeNoClosePostResponses = {
+    /**
+     * Successful Response
+     */
+    200: ResponseBillingOrderView;
+};
+
+export type CloseBillingOrderBillingOrdersOutTradeNoClosePostResponse = CloseBillingOrderBillingOrdersOutTradeNoClosePostResponses[keyof CloseBillingOrderBillingOrdersOutTradeNoClosePostResponses];
+
+export type RefundBillingOrderBillingOrdersOutTradeNoRefundPostData = {
+    body: OrderRefundRequest;
+    path: {
+        /**
+         * Out Trade No
+         */
+        out_trade_no: string;
+    };
+    query?: never;
+    url: '/billing/orders/{out_trade_no}/refund';
+};
+
+export type RefundBillingOrderBillingOrdersOutTradeNoRefundPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type RefundBillingOrderBillingOrdersOutTradeNoRefundPostError = RefundBillingOrderBillingOrdersOutTradeNoRefundPostErrors[keyof RefundBillingOrderBillingOrdersOutTradeNoRefundPostErrors];
+
+export type RefundBillingOrderBillingOrdersOutTradeNoRefundPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: ResponseBillingOrderView;
+};
+
+export type RefundBillingOrderBillingOrdersOutTradeNoRefundPostResponse = RefundBillingOrderBillingOrdersOutTradeNoRefundPostResponses[keyof RefundBillingOrderBillingOrdersOutTradeNoRefundPostResponses];
+
+export type A402VerifyContestA402VerifyContestPostData = {
+    body: A402VerifyRequest;
+    headers?: {
+        /**
+         * Payment-Proof
+         */
+        'Payment-Proof'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/a402/verify-contest';
+};
+
+export type A402VerifyContestA402VerifyContestPostErrors = {
+    /**
+     * Payment Required; amtPaymentLink header carries amt_pre_pay_id
+     */
+    402: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type A402VerifyContestA402VerifyContestPostError = A402VerifyContestA402VerifyContestPostErrors[keyof A402VerifyContestA402VerifyContestPostErrors];
+
+export type A402VerifyContestA402VerifyContestPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: ResponseA402VerifyResponse;
+};
+
+export type A402VerifyContestA402VerifyContestPostResponse = A402VerifyContestA402VerifyContestPostResponses[keyof A402VerifyContestA402VerifyContestPostResponses];
 
 export type ValidateInviteAuthRegisterInvitePostData = {
     body: InviteRequest;
