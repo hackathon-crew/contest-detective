@@ -36,8 +36,9 @@ def _utcnow() -> datetime:
 
 
 def _generate_out_trade_no(prefix: str = 'ipw') -> str:
-    stamp = _utcnow().strftime('%Y%m%d%H%M%S')
-    return f'{prefix}_{stamp}_{secrets.token_hex(8)}'
+    # 支付宝 A402 预下单要求 out_trade_no 长度 <= 32 字符。
+    stamp = _utcnow().strftime('%y%m%d%H%M%S')
+    return f'{prefix}_{stamp}_{secrets.token_hex(6)}'
 
 
 def _yuan_to_cents(value: str | None) -> int | None:
@@ -415,7 +416,7 @@ def create_a402_challenge(
 ) -> tuple[str, str]:
     """为 Machine Pay HTTP 402 请求生成预下单号 amt_pre_pay_id。"""
     cfg = settings or get_billing_settings()
-    gateway = _gateway(cfg, client)
+    gateway = _gateway(cfg.for_a402(), client)
     out_trade_no = _generate_out_trade_no('a402')
     pay_before = (datetime.now(BEIJING_TZ) + timedelta(minutes=A402_CHALLENGE_TTL_MINUTES)).strftime(
         '%Y-%m-%d %H:%M:%S'
@@ -461,7 +462,7 @@ def verify_a402_proof(
     """校验 HTTP 402 请求携带的 Payment-Proof，返回 (out_trade_no, trade_no)。"""
     cfg = settings or get_billing_settings()
     parsed = decode_payment_proof(raw_proof_header)
-    gateway = _gateway(cfg, client)
+    gateway = _gateway(cfg.for_a402(), client)
     result = gateway.a402_verify(
         payment_proof=parsed['payment_proof'],
         trade_no=parsed['trade_no'],

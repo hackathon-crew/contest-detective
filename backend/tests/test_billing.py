@@ -9,6 +9,7 @@ import httpx
 import pytest
 
 from contest_detective.bootstrap.api.billing import get_billing_client
+from contest_detective.system.billing import service as billing_service
 from contest_detective.system.billing.alipay import AlipayClient, build_sign_content, sign_rsa2
 from contest_detective.system.billing.config import BillingSettings
 from contest_detective.system.billing.models import BillingEntitlement, BillingOrder
@@ -276,3 +277,27 @@ def test_raw_base64_keys_and_gbk_gateway_response():
     result = client.query_trade('ipw_raw_key_test')
     assert result['sub_msg'] == '交易不存在'
     assert any('charset=utf-8' in u for u in seen_urls)
+
+
+def test_out_trade_no_length_and_a402_credential_override():
+    assert len(billing_service._generate_out_trade_no('ipw')) <= 32
+    assert len(billing_service._generate_out_trade_no('a402')) <= 32
+
+    base = BillingSettings(
+        app_id='2021000000000001',
+        private_key='base_priv',
+        alipay_public_key='base_pub',
+    )
+    assert base.for_a402() is base
+
+    split = BillingSettings(
+        app_id='2021000000000001',
+        private_key='base_priv',
+        alipay_public_key='base_pub',
+        a402_app_id='2021000000000002',
+        a402_alipay_public_key='a402_pub',
+    )
+    a402_cfg = split.for_a402()
+    assert a402_cfg.app_id == '2021000000000002'
+    assert a402_cfg.private_key == 'base_priv'
+    assert a402_cfg.alipay_public_key == 'a402_pub'
