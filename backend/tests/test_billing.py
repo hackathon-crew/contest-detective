@@ -231,3 +231,48 @@ def test_a402_challenge_and_proof_verification(anonymous_client, alipay_fixture,
         assert payload['data']['trade_no'] == '2026120922001400000099'
     finally:
         anonymous_client.app.dependency_overrides.pop(get_billing_client, None)
+
+
+def test_raw_base64_keys_and_gbk_gateway_response():
+    _, app_priv_pem, _ = _generate_rsa_pair()
+    _, _, alipay_pub_pem = _generate_rsa_pair()
+    raw_priv = ''.join(line for line in app_priv_pem.splitlines() if not line.startswith('-----'))
+    raw_pub = ''.join(line for line in alipay_pub_pem.splitlines() if not line.startswith('-----'))
+
+    settings = BillingSettings(
+        app_id='9021000174612900',
+        private_key=raw_priv,
+        alipay_public_key=raw_pub,
+        gateway_url='https://openapi-sandbox.dl.alipaydev.com/gateway.do',
+    )
+
+    gbk_body = json.dumps(
+        {
+            'alipay_trade_query_response': {
+                'code': '40004',
+                'sub_code': 'ACQ.TRADE_NOT_EXIST',
+                'sub_msg': '交易不存在',
+            }
+        },
+        ensure_ascii=False,
+    ).encode('gb18030')
+
+    seen_urls: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen_urls.append(str(request.url))
+        return httpx.Response(200, content=gbk_body, headers={'content-type': 'text/plain;charset=GBK'})
+
+    client = _make_stub_client(settings, handler)
+    form_html, pay_url = client.build_page_pay(
+        out_trade_no='ipw_raw_key_test',
+        total_amount='0.99',
+        subject='测试商品',
+        return_url='http://127.0.0.1:5173/payment/return',
+    )
+    assert 'charset=utf-8' in form_html
+    assert 'sign=' in pay_url
+
+    result = client.query_trade('ipw_raw_key_test')
+    assert result['sub_msg'] == '交易不存在'
+    assert any('charset=utf-8' in u for u in seen_urls)
