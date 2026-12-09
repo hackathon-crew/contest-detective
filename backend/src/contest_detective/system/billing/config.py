@@ -88,6 +88,18 @@ class BillingSettings(BaseSettings):
         default='api_mock_service_id',
         validation_alias=AliasChoices('DETECTIVE_ALIPAY_A402_SERVICE_ID', 'AIPAY_SERVICE_ID', 'ALIPAY_SERVICE_ID'),
     )
+    a402_app_id: str = Field(
+        default='',
+        validation_alias=AliasChoices('DETECTIVE_ALIPAY_A402_APP_ID', 'AIPAY_A402_APP_ID'),
+    )
+    a402_private_key: str = Field(
+        default='',
+        validation_alias=AliasChoices('DETECTIVE_ALIPAY_A402_PRIVATE_KEY', 'AIPAY_A402_PRIVATE_KEY'),
+    )
+    a402_alipay_public_key: str = Field(
+        default='',
+        validation_alias=AliasChoices('DETECTIVE_ALIPAY_A402_PUBLIC_KEY', 'AIPAY_A402_ALIPAY_PUBLIC_KEY'),
+    )
     a402_price_cents: int = Field(
         default=10,
         ge=1,
@@ -111,6 +123,17 @@ class BillingSettings(BaseSettings):
     @property
     def gateway_mode(self) -> str:
         return 'sandbox' if 'alipaydev.com' in self.gateway_url else 'production'
+
+    def for_a402(self) -> 'BillingSettings':
+        if not (self.a402_app_id.strip() or self.a402_private_key.strip() or self.a402_alipay_public_key.strip()):
+            return self
+        return self.model_copy(
+            update={
+                'app_id': self.a402_app_id.strip() or self.app_id,
+                'private_key': self.a402_private_key.strip() or self.private_key,
+                'alipay_public_key': self.a402_alipay_public_key.strip() or self.alipay_public_key,
+            }
+        )
 
     def resolve_catalog(self) -> list[BillingSku]:
         if not self.catalog_json.strip():

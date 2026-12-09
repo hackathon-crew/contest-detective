@@ -290,15 +290,15 @@ class AlipayClient:
         memo: str = '',
     ) -> dict[str, Any]:
         biz: dict[str, Any] = {
-            'out_trade_no': out_trade_no,
+            'out_trade_no': out_trade_no[:32],
             'service_id': service_id,
-            'goods_name': goods_name,
+            'goods_name': goods_name[:32],
             'amount': amount,
             'pay_before': pay_before,
             'currency': 'CNY',
         }
         if memo:
-            biz['memo'] = memo[:120]
+            biz['memo'] = memo[:32]
         return self._call_gateway('alipay.aipay.agent.payment.precreate', biz)
 
     def a402_verify(self, *, payment_proof: str, trade_no: str, client_session: str) -> dict[str, Any]:

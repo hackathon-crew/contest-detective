@@ -9,6 +9,7 @@ import httpx
 import pytest
 
 from contest_detective.bootstrap.api.billing import get_billing_client
+from contest_detective.system.billing import service as billing_service
 from contest_detective.system.billing.alipay import AlipayClient, build_sign_content, sign_rsa2
 from contest_detective.system.billing.config import BillingSettings
 from contest_detective.system.billing.models import BillingEntitlement, BillingOrder
@@ -276,3 +277,63 @@ def test_raw_base64_keys_and_gbk_gateway_response():
     result = client.query_trade('ipw_raw_key_test')
     assert result['sub_msg'] == '交易不存在'
     assert any('charset=utf-8' in u for u in seen_urls)
+
+
+def test_out_trade_no_length_and_a402_credential_override():
+    assert len(billing_service._generate_out_trade_no('ipw')) <= 32
+    assert len(billing_service._generate_out_trade_no('a402')) <= 32
+
+    base = BillingSettings(
+        app_id='2021000000000001',
+        private_key='base_priv',
+        alipay_public_key='base_pub',
+    )
+    assert base.for_a402() is base
+
+    split = BillingSettings(
+        app_id='2021000000000001',
+        private_key='base_priv',
+        alipay_public_key='base_pub',
+        a402_app_id='2021000000000002',
+        a402_alipay_public_key='a402_pub',
+    )
+    a402_cfg = split.for_a402()
+    assert a402_cfg.app_id == '2021000000000002'
+    assert a402_cfg.private_key == 'base_priv'
+    assert a402_cfg.alipay_public_key == 'a402_pub'
+
+    captured_biz: dict[str, str] = {}
+
+    def _capture_handler(request: httpx.Request) -> httpx.Response:
+        from urllib.parse import parse_qs
+
+        form = parse_qs(request.content.decode('utf-8'))
+        captured_biz.update(json.loads(form['biz_content'][0]))
+        return httpx.Response(
+            200,
+            json={
+                'alipay_aipay_agent_payment_precreate_response': {
+                    'code': '10000',
+                    'msg': 'Success',
+                    'amt_pre_pay_id': 'amtpp_v1_test',
+                }
+            },
+        )
+
+    _, priv_pem, pub_pem = _generate_rsa_pair()
+    client = AlipayClient(
+        BillingSettings(app_id='2021000000000001', private_key=priv_pem, alipay_public_key=pub_pem),
+        http_client=httpx.Client(transport=httpx.MockTransport(_capture_handler)),
+    )
+    client.a402_precreate(
+        out_trade_no='x' * 40,
+        service_id='API_TEST',
+        goods_name='名' * 40,
+        amount='0.10',
+        pay_before='2026-12-09T22:30:00+08:00',
+        memo='注' * 40,
+    )
+    assert len(captured_biz['out_trade_no']) == 32
+    assert len(captured_biz['goods_name']) == 32
+    assert len(captured_biz['memo']) == 32
+    assert captured_biz['pay_before'].endswith('+08:00') and 'T' in captured_biz['pay_before']
