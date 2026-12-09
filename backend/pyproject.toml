@@ -90,3 +90,15 @@ name = 'Ingestion does not deliver notifications'
 type = 'forbidden'
 source_modules = ['contest_detective.contest', 'contest_detective.research', 'contest_detective.agent']
 forbidden_modules = ['contest_detective.system.notifications']
+
+[[tool.importlinter.contracts]]
+name = 'Core domains do not depend on billing'
+type = 'forbidden'
+source_modules = ['contest_detective.contest', 'contest_detective.research', 'contest_detective.agent']
+forbidden_modules = ['contest_detective.system.billing']
+
+[[tool.importlinter.contracts]]
+name = 'Billing stays decoupled from HTTP and investigation'
+type = 'forbidden'
+source_modules = ['contest_detective.system.billing']
+forbidden_modules = ['contest_detective.bootstrap', 'contest_detective.agent', 'contest_detective.contest', 'contest_detective.research']

@@ -17,7 +17,8 @@ ACCOUNT_MERGE = '0013_merge_account_mail'
 WATCH = '0014_private_watch'
 PREVIOUS = '0021_guest_question_usage'
 INVITES = '0022_registration_invites'
-HEAD = '0023_campaign_visits'
+CAMPAIGN = '0023_campaign_visits'
+HEAD = '0024_billing'
 NOW = datetime(2026, 10, 24, tzinfo=timezone.utc)
 USER_ID = '00000000000000000000000000000001'
 
@@ -147,7 +148,8 @@ def assert_integrity(engine):
 def test_migration_graph_has_one_head_without_rewriting_published_parents():
     scripts = ScriptDirectory.from_config(config())
     assert scripts.get_heads() == [HEAD]
-    assert scripts.get_revision(HEAD).down_revision == INVITES
+    assert scripts.get_revision(HEAD).down_revision == CAMPAIGN
+    assert scripts.get_revision(CAMPAIGN).down_revision == INVITES
     assert scripts.get_revision(INVITES).down_revision == PREVIOUS
     assert scripts.get_revision(PREVIOUS).down_revision == '0020_contest_embeddings'
     assert scripts.get_revision('0020_contest_embeddings').down_revision == '0019_account_conversations'
@@ -186,7 +188,7 @@ def test_upgrade_head_preserves_each_preexisting_branch(migration_engine, starti
     assert {'content_refresh_runs', 'content_refresh_entries', 'contest_events',
             'notification_pending', 'notification_seen', 'notification_cursors',
             'watch_subscriptions', 'watch_cursors', 'watch_notifications', 'watch_checks',
-            'registration_invites', 'campaign_visits'} <= tables
+            'registration_invites', 'campaign_visits', 'billing_orders', 'billing_entitlements'} <= tables
     assert inspect(engine).get_pk_constraint('contest_claims')['constrained_columns'] == [
         'contest_id', 'page_id', 'field', 'value']
     assert {'introduction', 'documents', 'coverage', 'themes', 'theme_sources'} <= {
