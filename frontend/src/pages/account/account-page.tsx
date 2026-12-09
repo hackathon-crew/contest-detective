@@ -3,6 +3,7 @@ import { Link, Navigate, NavLink, useLocation, useNavigate, useParams } from 're
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { currentUserKey, useCurrentUser } from '@/entities/user'
 import { AppearanceControl } from '@/features/appearance'
+import { BillingOrdersPanel } from '@/features/billing'
 import { apiClient } from '@/shared/api'
 import { translateSystemText } from '@/shared/i18n'
 import { SiteHeader } from '@/shared/ui/site-header'
@@ -26,6 +27,7 @@ const panels = {
   push: PushPanel,
   follows: FollowsPanel,
   keys: KeysPanel,
+  billing: BillingOrdersPanel,
   settings: SettingsPanel,
 }
 const year = new Date().getFullYear()

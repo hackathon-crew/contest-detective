@@ -1289,5 +1289,7 @@ export const english = {
   '元宝需要同时填写 SecretId 和 SecretKey': 'Enter both the SecretId and SecretKey for Yuanbao.',
   '无法读取保存的密钥，请到账户设置中重新保存。':
     'Couldn’t read the saved key. Enter it again in account settings.',
+  套餐: 'Pricing',
+  额度与订单: 'Credits & orders',
   AI: 'AI',
 } as const
