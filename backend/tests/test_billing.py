@@ -337,3 +337,37 @@ def test_out_trade_no_length_and_a402_credential_override():
     assert len(captured_biz['goods_name']) == 32
     assert len(captured_biz['memo']) == 32
     assert captured_biz['pay_before'].endswith('+08:00') and 'T' in captured_biz['pay_before']
+
+
+def test_a402_match_extracts_from_contest_summary_fields():
+    from contest_detective.bootstrap.api.billing import _to_a402_match
+    from contest_detective.contest.schemas import ContestSummary, FieldValue, Source
+
+    summary = ContestSummary(
+        id='c_001',
+        name='Alipay PAYATHON 2026',
+        cover_url=None,
+        status='ongoing',
+        fields={
+            'organizer': FieldValue(value='Alipay', level='official'),
+            'submission_deadline': FieldValue(
+                value='2026-12-09T23:59:59+08:00',
+                level='official',
+                sources=[
+                    Source(
+                        url='https://aipay.alipay.com/community/events/payathon-2026',
+                        site='aipay.alipay.com',
+                        title='PAYATHON 2026',
+                        is_official=True,
+                        value='2026-12-09T23:59:59+08:00',
+                        excerpt='截止时间',
+                    )
+                ],
+            ),
+        },
+    )
+    match = _to_a402_match(summary)
+    assert match.id == 'c_001'
+    assert match.organizer == 'Alipay'
+    assert match.deadline == '2026-12-09T23:59:59+08:00'
+    assert match.url == 'https://aipay.alipay.com/community/events/payathon-2026'
