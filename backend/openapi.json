@@ -2781,12 +2781,6 @@
       },
       "CodeRequest": {
         "properties": {
-          "invite_code": {
-            "type": "string",
-            "maxLength": 32,
-            "minLength": 1,
-            "title": "Invite Code"
-          },
           "email": {
             "type": "string",
             "format": "email",
@@ -2795,7 +2789,6 @@
         },
         "type": "object",
         "required": [
-          "invite_code",
           "email"
         ],
         "title": "CodeRequest"
@@ -5056,12 +5049,6 @@
       },
       "RegisterCredentials": {
         "properties": {
-          "invite_code": {
-            "type": "string",
-            "maxLength": 32,
-            "minLength": 1,
-            "title": "Invite Code"
-          },
           "email": {
             "type": "string",
             "format": "email",
@@ -5081,7 +5068,6 @@
         },
         "type": "object",
         "required": [
-          "invite_code",
           "email",
           "password",
           "code"

@@ -227,10 +227,6 @@ export type ClaimAssessment = {
  */
 export type CodeRequest = {
     /**
-     * Invite Code
-     */
-    invite_code: string;
-    /**
      * Email
      */
     email: string;
@@ -1452,10 +1448,6 @@ export type QuotaRead = {
  * RegisterCredentials
  */
 export type RegisterCredentials = {
-    /**
-     * Invite Code
-     */
-    invite_code: string;
     /**
      * Email
      */

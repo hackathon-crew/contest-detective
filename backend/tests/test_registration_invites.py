@@ -6,7 +6,6 @@ import pytest
 from account_helpers import account_client, login
 
 from contest_detective.framework.config.app import get_app_settings
-from contest_detective.system.auth import registration
 
 
 @pytest.fixture
@@ -18,22 +17,15 @@ def configured_admin(monkeypatch):
     get_app_settings.cache_clear()
 
 
-def test_invitation_is_required_before_mail_and_account_creation(tmp_path):
+def test_registration_succeeds_without_an_invite_code(tmp_path):
     with account_client(tmp_path) as client:
         email = 'candidate@example.org'
-        body = {'email': email, 'invite_code': 'not-an-invitation'}
-        assert client.post('/auth/register/code', json=body).json()['code'] == 403
-        assert client.post('/auth/register/code', json={'email': email}).json()['code'] == 400
+        assert client.post('/auth/register/code', json={'email': email}).json()['code'] == 200
         mailbox = client.app.state.mailbox
-        assert not mailbox.messages
-
-        # Simulate an email code sent before the invitation gate was enabled.
-        with client.app.state.test_session_factory() as session:
-            registration.request_code(session, email, mailbox)
+        assert len(mailbox.messages) == 1
         otp = re.search(r'\b\d{6}\b', mailbox.messages[-1].text).group()
         credentials = {'email': email, 'password': 'long-password-123', 'code': otp}
-        assert client.post('/auth/register', json=credentials).json()['code'] == 400
-        assert client.post('/auth/register', json={**credentials, **body}).json()['code'] == 403
+        assert client.post('/auth/register', json=credentials).json()['code'] == 200
 
 
 def test_only_the_configured_verified_account_can_issue_codes(tmp_path, configured_admin):
@@ -105,7 +97,7 @@ def test_invited_account_can_chat_past_the_platform_limit(tmp_path, monkeypatch)
 def test_campaign_conversion_counts_a_browser_once_and_only_successful_signup(tmp_path, configured_admin):
     from uuid import uuid4
 
-    from account_helpers import issue_invite, request_code
+    from account_helpers import request_code
 
     report_path = '/account/campaign-conversion'
     with account_client(tmp_path) as client:
@@ -127,9 +119,8 @@ def test_campaign_conversion_counts_a_browser_once_and_only_successful_signup(tm
         }).json()['code'] == 200
 
         email = 'campaign-candidate@example.org'
-        invite = issue_invite(client)
-        otp = request_code(client, email, invite)
-        credentials = {'email': email, 'password': 'long-password-123', 'code': otp, 'invite_code': invite}
+        otp = request_code(client, email)
+        credentials = {'email': email, 'password': 'long-password-123', 'code': otp}
         browser_cookie = {'Cookie': f'cd_campaign={first}'}
         assert client.post('/auth/register', json={**credentials, 'password': 'short'},
                            headers=browser_cookie).json()['code'] == 400

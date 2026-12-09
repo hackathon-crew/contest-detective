@@ -30,11 +30,11 @@ class InviteRequest(BaseModel):
     invite_code: str = Field(min_length=1, max_length=32)
 
 
-class RegisterCredentials(Credentials, InviteRequest):
+class RegisterCredentials(Credentials):
     code: str = Field(pattern=r'^[0-9]{6}$')
 
 
-class CodeRequest(InviteRequest):
+class CodeRequest(BaseModel):
     email: EmailStr
 
 
@@ -51,7 +51,6 @@ def validate_invite(body: InviteRequest, session: Session = Depends(get_session)
 
 @router.post('/auth/register/code', response_model=Response[None])
 def request_register_code(body: CodeRequest, session: Session = Depends(get_session), mailer=Depends(get_mailer)):
-    invites.check(session, body.invite_code)
     registration.request_code(session, str(body.email), mailer)
     return Response.success()
 
@@ -68,7 +67,7 @@ def record_campaign_visit(body: CampaignArrival, request: Request, response: Htt
 @router.post('/auth/register', response_model=Response[PublicUser])
 async def register(body: RegisterCredentials, request: Request, session: AsyncSession = Depends(get_async_session)):
     return Response.success(await service.register(
-        session, body.email, body.password, body.code, body.invite_code,
+        session, body.email, body.password, body.code,
         campaign_cookie=request.cookies.get(campaign.COOKIE_NAME),
     ))
 
