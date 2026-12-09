@@ -44,8 +44,8 @@ def issue_invite(client):
         return issue(session)
 
 
-def request_code(client, email, invite_code):
-    response = client.post('/auth/register/code', json={'email': email, 'invite_code': invite_code}).json()
+def request_code(client, email):
+    response = client.post('/auth/register/code', json={'email': email}).json()
     assert response['code'] == 200, response
     message = client.app.state.mailbox.messages[-1]
     match = re.search(r'\b(\d{6})\b', message.text)
@@ -54,10 +54,8 @@ def request_code(client, email, invite_code):
 
 
 def register(client, email, password='long-password-123'):
-    invite_code = issue_invite(client)
     return client.post('/auth/register', json={
-        'email': email, 'password': password, 'code': request_code(client, email, invite_code),
-        'invite_code': invite_code,
+        'email': email, 'password': password, 'code': request_code(client, email),
     }).json()
 
 
