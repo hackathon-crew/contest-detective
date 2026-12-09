@@ -7,7 +7,7 @@ from fastapi.responses import JSONResponse, PlainTextResponse
 from sqlalchemy.orm import Session
 
 from contest_detective.contest import service as contests
-from contest_detective.contest.schemas import ContestQuery
+from contest_detective.contest.schemas import ContestQuery, ContestSummary
 from contest_detective.framework.db import get_session
 from contest_detective.framework.exceptions import BizException
 from contest_detective.framework.result import Response
@@ -121,6 +121,33 @@ async def alipay_notify(
     return PlainTextResponse('success' if ok else 'failure', status_code=200)
 
 
+def _to_a402_match(item: ContestSummary) -> A402ContestMatch:
+    def _field_val(key: str) -> str | None:
+        fv = item.fields.get(key)  # type: ignore[arg-type]
+        return fv.value if fv and fv.value else None
+
+    organizer = _field_val('organizer')
+    deadline = (
+        _field_val('submission_deadline')
+        or _field_val('registration_deadline')
+        or _field_val('deadline_unspecified')
+        or _field_val('end_at')
+    )
+    url = _field_val('registration_url')
+    if not url:
+        for fv in item.fields.values():
+            if fv.sources:
+                url = fv.sources[0].url
+                break
+    return A402ContestMatch(
+        id=item.id,
+        name=item.name,
+        organizer=organizer,
+        deadline=deadline,
+        url=url,
+    )
+
+
 @router.post(
     '/a402/verify-contest',
     response_model=Response[A402VerifyResponse],
@@ -162,27 +189,10 @@ def a402_verify_contest(
     if body.contest_id:
         detail = contests.get(session, body.contest_id)
         if detail is not None:
-            matches.append(
-                A402ContestMatch(
-                    id=detail.id,
-                    name=detail.name,
-                    organizer=detail.organizer,
-                    deadline=detail.deadline.isoformat() if detail.deadline else None,
-                    url=detail.url,
-                )
-            )
+            matches.append(_to_a402_match(detail))
     else:
         items, _ = contests.query(session, ContestQuery(keyword=body.question[:64], page=1, page_size=5))
-        matches = [
-            A402ContestMatch(
-                id=item.id,
-                name=item.name,
-                organizer=item.organizer,
-                deadline=item.deadline.isoformat() if item.deadline else None,
-                url=item.url,
-            )
-            for item in items
-        ]
+        matches = [_to_a402_match(item) for item in items]
 
     return Response.success(
         A402VerifyResponse(
