@@ -30,7 +30,7 @@ def _normalize_pem(raw: str, *, label: str) -> bytes:
         return cleaned.encode('utf-8')
     body = ''.join(cleaned.split())
     lines = [body[i:i + 64] for i in range(0, len(body), 64)]
-    return f'-----BEGIN {label}-----\n' + '\n'.join(lines) + f'\n-----END {label}-----\n'
+    return (f'-----BEGIN {label}-----\n' + '\n'.join(lines) + f'\n-----END {label}-----\n').encode('utf-8')
 
 
 def load_private_key(raw: str) -> rsa.RSAPrivateKey:
@@ -193,18 +193,20 @@ class AlipayClient:
             notify_url=notify_url or (self.settings.notify_url.strip() or None),
         )
         gateway = self.settings.gateway_url.strip()
+        sep = '&' if '?' in gateway else '?'
+        form_action = f'{gateway}{sep}charset=utf-8'
         inputs = '\n'.join(
             f'<input type="hidden" name="{escape(k, quote=True)}" value="{escape(v, quote=True)}" />'
             for k, v in params.items()
         )
         form_html = (
-            f'<form id="alipay_submit" name="alipay_submit" action="{escape(gateway, quote=True)}" method="POST">\n'
+            f'<form id="alipay_submit" name="alipay_submit" action="{escape(form_action, quote=True)}" method="POST">\n'
             f'{inputs}\n'
             '<input type="submit" value="前往支付宝付款" style="display:none;" />\n'
             '</form>\n'
             '<script>document.forms["alipay_submit"].submit();</script>'
         )
-        pay_url = f'{gateway}?{urlencode(params)}'
+        pay_url = f'{gateway}{sep}{urlencode(params)}'
         return form_html, pay_url
 
     def verify_notify(self, params: Mapping[str, str]) -> bool:
@@ -221,13 +223,20 @@ class AlipayClient:
     def _call_gateway(self, method: str, biz_content: dict[str, Any]) -> dict[str, Any]:
         params = self._signed_params(method, biz_content)
         gateway = self.settings.gateway_url.strip()
+        sep = '&' if '?' in gateway else '?'
+        url = f'{gateway}{sep}charset=utf-8'
         try:
             if self._http is not None:
-                response = self._http.post(gateway, data=params, timeout=self.settings.request_timeout_seconds)
+                response = self._http.post(url, data=params, timeout=self.settings.request_timeout_seconds)
             else:
-                response = httpx.post(gateway, data=params, timeout=self.settings.request_timeout_seconds)
+                response = httpx.post(url, data=params, timeout=self.settings.request_timeout_seconds)
             response.raise_for_status()
-            payload = response.json()
+            raw = response.content
+            try:
+                text = raw.decode('utf-8')
+            except UnicodeDecodeError:
+                text = raw.decode('gb18030')
+            payload = json.loads(text)
         except (httpx.HTTPError, ValueError) as exc:
             raise BizException('请求支付宝网关失败，请稍后重新查询订单状态。', code=502) from exc
 
