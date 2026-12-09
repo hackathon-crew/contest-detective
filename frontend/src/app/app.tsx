@@ -15,8 +15,11 @@ import { NuqsAdapter } from 'nuqs/adapters/react-router/v8'
 import { AccountPage } from '@/pages/account/account-page'
 import { HomePage } from '@/pages/home'
 import { McpDialog } from '@/pages/home/mcp-dialog'
+import { PaymentReturnPage } from '@/pages/payment-return'
+import { PricingPage } from '@/pages/pricing'
 import { ContestsPage } from '@/pages/contests'
 import { DetectivePage } from '@/pages/detective'
+import { PricingDialog } from '@/features/billing'
 import { DetectiveProvider } from '@/features/detective'
 import { useCurrentUser } from '@/entities/user'
 import { AuthPage } from '@/features/auth'
@@ -109,6 +112,8 @@ export function AppRoutes() {
           <Route path="/detective" element={<DetectivePage />} />
           <Route path="/detective/:conversationId" element={<DetectivePage />} />
           <Route path="/contests" element={<ContestsPage contestId={contestId} />} />
+          <Route path="/pricing" element={<PricingPage />} />
+          <Route path="/payment/return" element={<PaymentReturnPage />} />
           <Route path="/home" element={<HomePage contestId={contestId} />} />
           <Route path="/" element={<HomePage contestId={contestId} />}>
             {/*
@@ -121,6 +126,7 @@ export function AppRoutes() {
         </Routes>
       </RouteMotionSurface>
       <McpDialog />
+      <PricingDialog />
     </DetectiveProvider>
   )
 }

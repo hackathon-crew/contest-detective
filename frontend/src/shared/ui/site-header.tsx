@@ -29,6 +29,9 @@ function SiteLinks() {
       <NavLink to="/detective" className="site-button site-button--ghost">
         {t('侦探')}
       </NavLink>
+      <NavLink to="/pricing" className="site-button site-button--ghost">
+        {t('套餐')}
+      </NavLink>
       <Link
         to={{ pathname: location.pathname, search: location.search, hash: '#mcp' }}
         state={location.state}
